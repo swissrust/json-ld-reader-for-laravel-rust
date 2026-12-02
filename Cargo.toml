@@ -1,6 +1,6 @@
 [package]
 name = "json-ld-reader-for-laravel-rust"
-version = "0.1.0"
+version = "1.0.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Reads the JSON-LD structured data of a web page: products, articles, events, and everything else pages tell search engines about themselves."

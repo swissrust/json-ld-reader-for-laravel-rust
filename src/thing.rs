@@ -47,29 +47,29 @@ impl Thing {
     /// A property as text. A number or a boolean is written out, and a thing stands for its
     /// `name`, or else its `url`.
     pub fn text(&self, path: &str) -> Option<String> {
-        self.value(path).as_ref().and_then(text_of)
+        self.value(path).and_then(text_of)
     }
 
     /// A property's every entry as text, whether the page gave one or a list.
     pub fn texts(&self, path: &str) -> Vec<String> {
-        self.entries(path)
-            .into_iter()
-            .filter_map(|value| text_of(&value))
-            .collect()
+        self.entries(path).into_iter().filter_map(text_of).collect()
     }
 
     /// A property as a number, whether the page wrote `12.5`, `"12.5"`, or `"12,50"`.
     pub fn number(&self, path: &str) -> Option<f64> {
         match self.value(path)? {
             Value::Number(number) => number.as_f64(),
-            Value::String(text) => number_in(&text),
+            Value::String(text) => number_in(text),
             _ => None,
         }
     }
 
     /// A property that is a thing of its own, such as an article's `author`.
     pub fn thing(&self, path: &str) -> Option<Thing> {
-        self.things(path).into_iter().next()
+        self.entries(path)
+            .into_iter()
+            .find(|value| value.is_object())
+            .map(|value| Thing::new(value.clone(), self.index.clone()))
     }
 
     /// A property's every entry that is a thing, such as a product's `offers`, or the
@@ -77,8 +77,8 @@ impl Thing {
     pub fn things(&self, path: &str) -> Vec<Thing> {
         self.entries(path)
             .into_iter()
-            .filter(Value::is_object)
-            .map(|value| Thing::new(value, self.index.clone()))
+            .filter(|value| value.is_object())
+            .map(|value| Thing::new(value.clone(), self.index.clone()))
             .collect()
     }
 
@@ -93,24 +93,29 @@ impl Thing {
     }
 
     /// The first value at the path.
-    fn value(&self, path: &str) -> Option<Value> {
+    fn value(&self, path: &str) -> Option<&Value> {
         self.entries(path).into_iter().next()
     }
 
     /// Every value at the path. Lists along the way are walked through, and references are
     /// followed.
-    fn entries(&self, path: &str) -> Vec<Value> {
-        let mut current = vec![self.value.clone()];
+    ///
+    /// Nothing is copied on the way, and a step holds `MOST_ENTRIES` at most: the page decides
+    /// how long its lists are and how often they point at the same thing, and must not decide
+    /// how much memory reading one property takes.
+    fn entries(&self, path: &str) -> Vec<&Value> {
+        let mut current = vec![&self.value];
 
         for step in path.split('.') {
             current = current
-                .iter()
+                .into_iter()
                 .filter_map(|value| value.get(step))
                 .flat_map(|value| match value {
-                    Value::Array(entries) => entries.clone(),
+                    Value::Array(entries) => entries.iter().collect(),
                     Value::Null => Vec::new(),
-                    value => vec![value.clone()],
+                    value => vec![value],
                 })
+                .take(MOST_ENTRIES)
                 .map(|value| self.resolved(value))
                 .collect();
         }
@@ -120,19 +125,19 @@ impl Thing {
 
     /// A value that only points at another thing, as `{"@id": "#author"}` does, becomes that
     /// thing.
-    fn resolved(&self, value: Value) -> Value {
+    fn resolved<'a>(&'a self, value: &'a Value) -> &'a Value {
         let reference = value
             .as_object()
             .filter(|object| object.len() == 1)
             .and_then(|object| object.get("@id"))
             .and_then(Value::as_str);
 
-        match reference.and_then(|id| self.index.get(id)) {
-            Some(target) => target.clone(),
-            None => value,
-        }
+        reference.and_then(|id| self.index.get(id)).unwrap_or(value)
     }
 }
+
+/// How many entries of a list are read at one step of a path.
+const MOST_ENTRIES: usize = 1000;
 
 /// A type without its vocabulary: `Product` for `https://schema.org/Product` and
 /// `schema:Product`.

@@ -174,3 +174,19 @@ fn json_ld_itself_is_read_too() {
     );
     assert!(parse("{ nope").is_err());
 }
+
+#[test]
+fn a_page_does_not_decide_how_much_memory_a_property_costs() {
+    let references = |id: &str| vec![serde_json::json!({ "@id": id }); 600];
+    let page = serde_json::json!([
+        { "@type": "Product", "offers": references("x") },
+        { "@id": "x", "price": references("y") },
+        { "@id": "y", "value": "12.50", "pad": "p".repeat(6000) },
+    ]);
+    let document = parse(&page.to_string()).expect("a document");
+    let product = document.first("Product").expect("a product");
+
+    // Before, this copied the last thing 360,000 times: two gigabytes for a page of 20 KB.
+    assert_eq!(product.number("offers.price.value"), Some(12.5));
+    assert_eq!(product.things("offers").len(), 600);
+}
