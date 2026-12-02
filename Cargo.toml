@@ -1,0 +1,18 @@
+[package]
+name = "json-ld-reader-for-laravel-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Reads the JSON-LD structured data of a web page: products, articles, events, and everything else pages tell search engines about themselves."
+license = "MIT"
+repository = "https://github.com/swissrust/json-ld-reader-for-laravel-rust"
+readme = "README.md"
+keywords = ["laravel", "json-ld", "schema-org", "structured-data", "scraping"]
+categories = ["web-programming", "parser-implementations"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
+
+[lib]
+name = "json_ld_reader"
+
+[dependencies]
+serde_json = "1"
