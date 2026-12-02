@@ -9,7 +9,7 @@ repository = "https://github.com/swissrust/json-ld-reader-for-laravel-rust"
 readme = "README.md"
 keywords = ["laravel", "json-ld", "schema-org", "structured-data", "scraping"]
 categories = ["web-programming", "parser-implementations"]
-include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
+include = ["src/**", "skills/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
 
 [lib]
 name = "json_ld_reader"

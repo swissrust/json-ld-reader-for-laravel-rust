@@ -99,6 +99,12 @@ The same data is written in many ways. The reader evens them out:
 - **It reads JSON-LD only**, not Microdata or RDFa, the two older ways to mark up a page.
 - **It doesn't check the data.** A page may say anything about itself. Treat what you read as a stranger's input.
 
+## AI agents
+
+The repository ships an [agent skill](skills/json-ld-reader/SKILL.md) that tells coding agents how to use this package. Copy `skills/json-ld-reader` into your application's `.agents/skills/` directory.
+
+The package has no service provider and no tools of its own: it is a plain library, and an agent that writes code with it needs nothing else.
+
 ## License
 
 JSON-LD Reader for Laravel Rust is open-source software licensed under the [MIT license](LICENSE.md).
