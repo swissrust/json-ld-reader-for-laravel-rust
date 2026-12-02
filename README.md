@@ -87,7 +87,7 @@ for offer in product.things("offers") {
 The same data is written in many ways. The reader evens them out:
 
 - **Graphs and lists.** Things inside of an `@graph`, or in a list at the top of a block, are found like any other.
-- **References.** SEO plugins write a graph whose things point at each other: `"publisher": { "@id": "#organization" }`. A path walks through the reference, so `page.text("isPartOf.publisher.name")` works.
+- **References.** SEO plugins write a graph whose things point at each other: `"publisher": { "@id": "#organization" }`. A path walks through the reference, so `web_page.text("isPartOf.publisher.name")` works.
 - **One or many.** `"image"` is one address on one page and a list on the next. `text` reads the first, `texts` reads all, on both.
 - **Numbers as text.** `"price": 7.5`, `"7.50"`, `"7,50"`, and `"1'299.00"` are all numbers for `number`.
 - **Things as text.** `text("brand")` gives the brand's name whether the page wrote `"Muster"` or `{ "@type": "Brand", "name": "Muster" }`.
